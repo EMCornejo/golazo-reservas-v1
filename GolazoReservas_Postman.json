@@ -1,0 +1,2771 @@
+{
+  "_": {
+    "postman_id": "0ba24cb5-3559-4ff9-932e-88874016b41e"
+  },
+  "item": [
+    {
+      "id": "f44f5cad-2030-4799-9961-2b2dce718594",
+      "name": "01 Registro valido",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "auth",
+            "registro"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombres\": \"Prueba\",\n  \"apellidos\": \"Academica\",\n  \"dni\": \"{{clienteDni}}\",\n  \"celular\": \"987123456\",\n  \"correo\": \"{{clienteCorreo}}\",\n  \"password\": \"{{clientePassword}}\",\n  \"aceptaTerminos\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "_": {
+              "lastExecutionId": "1174d4ee-c33d-435f-8f3c-c99043b3d0b0"
+            },
+            "id": "85598385-eef3-4aa4-86e1-dc38ddaf3e11",
+            "type": "text/javascript",
+            "exec": [
+              "// Fechas dinamicas (zona Peru): reserva en 7 dias, pago hoy.",
+              "const hoy = new Date(Date.now() - 5*3600*1000);",
+              "const f = x => x.toISOString().substring(0,10);",
+              "pm.collectionVariables.set('fechaPago', f(hoy));",
+              "// Cada ejecucion usa un dia distinto (entre 3 y 29 dias) para evitar choques con reservas de corridas anteriores.",
+              "const corrida = Number(pm.collectionVariables.get('corrida') || Math.floor(Math.random()*27)) + 1;",
+              "pm.collectionVariables.set('corrida', corrida);",
+              "const dias = 3 + (corrida % 27);",
+              "pm.collectionVariables.set('fechaReserva', f(new Date(hoy.getTime() + dias*86400000)));",
+              "// Datos unicos en cada ejecucion para que el registro no se duplique.",
+              "const n = Date.now().toString().slice(-7);",
+              "pm.collectionVariables.set('clienteCorreo', 'prueba'+n+'@golazo.pe');",
+              "pm.collectionVariables.set('clientePassword', 'Prueba2026');",
+              "pm.collectionVariables.set('clienteDni', '7'+n);",
+              "pm.collectionVariables.set('adminCorreo', 'admin@golazo.pe');",
+              "pm.collectionVariables.set('adminPassword', 'Admin2026');"
+            ],
+            "_lastExecutionId": "f833ee43-5264-492f-bb8a-06a07b9365d6"
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "65e707e7-958e-4e2e-8080-0878127a7981"
+            },
+            "id": "73626f84-9833-48f7-abd7-e7049c2df194",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));"
+            ],
+            "_lastExecutionId": "0aafe1fb-5c46-487f-93c4-e0e7111d61df"
+          }
+        }
+      ]
+    },
+    {
+      "id": "42906802-db41-4184-80d1-6ecd3c2492dc",
+      "name": "02 Registro duplicado",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "auth",
+            "registro"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombres\": \"Prueba\",\n  \"apellidos\": \"Academica\",\n  \"dni\": \"{{clienteDni}}\",\n  \"celular\": \"987123456\",\n  \"correo\": \"{{clienteCorreo}}\",\n  \"password\": \"{{clientePassword}}\",\n  \"aceptaTerminos\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "27667d2d-00bc-4d3c-97fd-be15e0d2abdf"
+            },
+            "id": "4c08fb87-7d69-4ae2-bd59-20c56567d4ff",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409',()=>pm.response.to.have.status(409));"
+            ],
+            "_lastExecutionId": "89017cdc-7abb-4982-ab40-a979363f6b1c"
+          }
+        }
+      ]
+    },
+    {
+      "id": "215caa71-3c39-4c0a-a0e8-d7e36087695a",
+      "name": "03 DNI invalido",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "auth",
+            "registro"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombres\": \"Prueba\",\n  \"apellidos\": \"Academica\",\n  \"dni\": \"12\",\n  \"celular\": \"987123456\",\n  \"correo\": \"{{clienteCorreo}}\",\n  \"password\": \"{{clientePassword}}\",\n  \"aceptaTerminos\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "c6b54ec9-2abf-4219-9ec3-987f44a5cfff"
+            },
+            "id": "8a1ab757-e130-4ccb-8cb6-58bc80d4564f",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));"
+            ],
+            "_lastExecutionId": "69ca8a33-2d31-4ba6-be7e-935b4ddd5664"
+          }
+        }
+      ]
+    },
+    {
+      "id": "f00b9baf-d520-4fae-bf5a-35e03833187d",
+      "name": "04 Login cliente",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"{{clienteCorreo}}\",\n  \"password\": \"{{clientePassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "b70b3c96-ae54-4e8a-99b8-c8e47613c760"
+            },
+            "id": "535b2ab3-2468-4f51-9f7e-7c1ae7da5ceb",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('clienteToken',pm.response.json().token)"
+            ],
+            "_lastExecutionId": "24edbfe9-efdd-4fae-9f80-e994accf9f72"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fc979519-032d-4b5f-ab71-cf69d04a00f4",
+      "name": "05 Login admin",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"{{adminCorreo}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "18e20dd9-989a-47ec-98fc-be27e5db39d8"
+            },
+            "id": "151b724b-b94c-43f6-8874-2b7654ad7d9c",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('adminToken',pm.response.json().token)"
+            ],
+            "_lastExecutionId": "b2bb9c1e-3794-4ead-a6fc-54021ca3ba84"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ecd62b0e-5843-47ba-902c-fbad395588b5",
+      "name": "06 Credenciales incorrectas",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"correo\": \"inexistente@example.test\",\n  \"password\": \"Incorrecta2026\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "c37a05a9-5eef-41cc-bbdc-e01fac564ce3"
+            },
+            "id": "0d04796b-f877-4f84-92d3-b000c724f2db",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401',()=>pm.response.to.have.status(401));"
+            ],
+            "_lastExecutionId": "b9b038c5-8d73-4284-b87e-9f3a3f0cee0c"
+          }
+        }
+      ]
+    },
+    {
+      "id": "4a32597a-b2fe-4904-b281-1794aa32f096",
+      "name": "07 Perfil",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "auth",
+            "me"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{clienteToken}}"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "c1f17f55-dcfb-429b-9b9d-86b9235eff6d"
+            },
+            "id": "87587129-732d-4f0d-8fe0-96260f6ee067",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ],
+            "_lastExecutionId": "3ac4f2e4-c769-4a41-a3f0-3d9515f5b51e"
+          }
+        }
+      ]
+    },
+    {
+      "id": "31b4ce55-3af8-4578-bde4-555a7c48aa1f",
+      "name": "08 Perfil sin token",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "auth",
+            "me"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "8d81def1-76e8-4518-9d21-f51e0f6c84fe"
+            },
+            "id": "8f98a899-88bd-467e-949c-18a4ffb7b220",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401',()=>pm.response.to.have.status(401));"
+            ],
+            "_lastExecutionId": "f5f0eb4c-40a4-4fe8-85d6-712728ed27a5"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dbadda0c-46d7-4cf6-aa93-2d16cc9477f6",
+      "name": "09 Canchas activas",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "canchas"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "4e318479-9e86-474a-ac55-d61ea1ca8e20"
+            },
+            "id": "191ca1a5-7bb5-483a-adcb-8a888c88f41f",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ],
+            "_lastExecutionId": "6350c72f-880b-4864-9a92-353fce492474"
+          }
+        }
+      ]
+    },
+    {
+      "id": "07eab2d4-7e14-4b0e-af04-9f623221710a",
+      "name": "10 Canchas filtradas",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "canchas"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [
+            {
+              "key": "tipo",
+              "value": "FUTBOL_7"
+            }
+          ],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "b61f7314-6230-4787-87ca-e47b18098736"
+            },
+            "id": "1f80be6f-5ed7-4430-99f0-7ada8bdb8cc2",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ],
+            "_lastExecutionId": "96eaacd8-2064-49a4-839c-b59b58cbe9c2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "f080053a-4e15-4874-8ddb-3ab8e9dd4c9b",
+      "name": "11 Detalle cancha",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "canchas",
+            "1"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "501ee798-6ee9-457b-9236-b56603145f97"
+            },
+            "id": "0d960da1-494d-46ff-9938-858eb5cd3e83",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ],
+            "_lastExecutionId": "ebb0410e-f7b1-4a90-b973-b5dd063680e7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "e46fad20-1439-4a18-9d31-8f944a06265a",
+      "name": "12 Cancha inexistente",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "canchas",
+            "999999"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "51520303-aee8-4fe7-a34b-a25dd0f33e8d"
+            },
+            "id": "535724c5-8493-442a-8722-742fcc6fb431",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404',()=>pm.response.to.have.status(404));"
+            ],
+            "_lastExecutionId": "5150153d-094d-4a63-bdf5-ffba54aa26d4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "56e390ca-838f-4c15-92e0-84cc3860e9a7",
+      "name": "13 Parametros publicos",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "parametros",
+            "publicos"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "1a5bd98e-72d0-4d52-8bfb-4ab0be94bf77"
+            },
+            "id": "515ad865-943c-40b5-ab17-ab160f305383",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ],
+            "_lastExecutionId": "f3c1eaf0-8e11-42ca-a026-7112ef5fd61a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "f07ec857-e1da-426f-b971-a3c1d89d1b44",
+      "name": "14 Disponibilidad",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "disponibilidad"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [
+            {
+              "key": "fecha",
+              "value": "{{fechaReserva}}"
+            },
+            {
+              "key": "tipo",
+              "value": "FUTBOL_7"
+            }
+          ],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{clienteToken}}"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "068abfce-cf8b-423a-b3b3-3fb8fd7c68f8"
+            },
+            "id": "8d31c873-f336-4b9b-9736-dfbb21ab5935",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ],
+            "_lastExecutionId": "5091f278-4175-472c-9fa2-ff41b85a580b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "aa4dc52e-1b9b-4c46-b2f5-a336d58357d2",
+      "name": "15 Fecha mal formada",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "disponibilidad"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [
+            {
+              "key": "fecha",
+              "value": "abc"
+            }
+          ],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{clienteToken}}"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "798bd1ea-1eaa-497a-aa84-23f6fee0fac5"
+            },
+            "id": "af392bcc-8cd3-4fef-85a7-e9fdd0e136b0",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));"
+            ],
+            "_lastExecutionId": "b4f57050-3171-45e4-9cdd-f1dd7f80ef0a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "8d51c26a-bee5-4b2b-8e40-e8beb32201bb",
+      "name": "16 Crear reserva",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "reservas"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{clienteToken}}"
+          }
+        ],
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"canchaId\": 4,\n  \"fecha\": \"{{fechaReserva}}\",\n  \"horaInicio\": \"14:00\",\n  \"horaFin\": \"16:00\",\n  \"jugadores\": 10,\n  \"nombreEquipo\": \"Prueba informe\",\n  \"observaciones\": \"Evidencia academica\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "df1306e7-a122-4596-a3a1-03a0ca375938"
+            },
+            "id": "59e42bf0-32f8-47b1-966e-ec76686ef2b1",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "let r=pm.response.json();pm.collectionVariables.set('reservaId',r.id);pm.test('Total S/120 y adelanto S/60',()=>{pm.expect(r.total).to.eql(120);pm.expect(r.adelanto).to.eql(60)});"
+            ],
+            "_lastExecutionId": "0ad866b7-4df0-4a98-92b7-da8183501d9c"
+          }
+        }
+      ]
+    },
+    {
+      "id": "254d48bc-3266-4acf-90d0-27a47dfc352c",
+      "name": "17 Conflicto horario",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "reservas"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{clienteToken}}"
+          }
+        ],
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"canchaId\": 4,\n  \"fecha\": \"{{fechaReserva}}\",\n  \"horaInicio\": \"14:00\",\n  \"horaFin\": \"16:00\",\n  \"jugadores\": 10,\n  \"nombreEquipo\": \"Prueba informe\",\n  \"observaciones\": \"Evidencia academica\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "17a6ce2f-93bf-4db8-b1d5-419ab95c09aa"
+            },
+            "id": "5bfac23d-668d-450f-bd2f-56062bdde245",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409',()=>pm.response.to.have.status(409));"
+            ],
+            "_lastExecutionId": "178ee175-47b5-40fb-873f-ac0e1a3d75c5"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bd16ecdc-40fd-48bb-a43e-5eb34e3b3914",
+      "name": "18 Duracion invalida",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "reservas"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{clienteToken}}"
+          }
+        ],
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"canchaId\": 4,\n  \"fecha\": \"{{fechaReserva}}\",\n  \"horaInicio\": \"10:00\",\n  \"horaFin\": \"13:00\",\n  \"jugadores\": 10,\n  \"nombreEquipo\": \"Prueba informe\",\n  \"observaciones\": \"Evidencia academica\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "441149d7-6f6c-4e6c-942a-decd5666c63b"
+            },
+            "id": "1ff56b3d-5d6a-4b3c-aa6c-16a584cd1929",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));"
+            ],
+            "_lastExecutionId": "a08aa239-1471-42d0-8631-39a806a62e2a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "418fe5c3-7fac-4f38-9e59-f7a225c3cb28",
+      "name": "19 Mis reservas",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "reservas",
+            "mis"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "10"
+            }
+          ],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{clienteToken}}"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "3b6d93f8-3d47-4559-bd55-32df772cde83"
+            },
+            "id": "d45b686c-095a-4879-834d-9729bc112686",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ],
+            "_lastExecutionId": "b0e0141d-a1d7-4573-9a0f-72353d1dcae5"
+          }
+        }
+      ]
+    },
+    {
+      "id": "584f06a1-f13e-474e-9760-08d3762db58b",
+      "name": "20 Detalle reserva",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "reservas",
+            "{{reservaId}}"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{clienteToken}}"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "acc7f7d0-14cf-4442-80bd-29504245f224"
+            },
+            "id": "3ff243e2-6c38-4649-8a12-d7987e2149c6",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ],
+            "_lastExecutionId": "ac99c42e-da36-4c08-be4d-9df8a37a37bf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "534a4380-08b4-467a-ac5a-008d20d6748e",
+      "name": "21 Pago negativo",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "reservas",
+            "{{reservaId}}",
+            "pagos"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{clienteToken}}"
+          }
+        ],
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"monto\": -1,\n  \"medio\": \"YAPE\",\n  \"numeroOperacion\": \"YP123456\",\n  \"fechaPago\": \"{{fechaPago}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "2feee78b-f903-4944-854f-6f114ee8d02f"
+            },
+            "id": "75cd469e-e204-4dc0-9402-587c7aa85841",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));"
+            ],
+            "_lastExecutionId": "f63aefc0-ab89-4100-a9c1-0f5f847df2c3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2e88a966-6848-4db0-a11a-cda4abcd4adb",
+      "name": "22 Informar pago",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "reservas",
+            "{{reservaId}}",
+            "pagos"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{clienteToken}}"
+          }
+        ],
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"monto\": 60,\n  \"medio\": \"YAPE\",\n  \"numeroOperacion\": \"YP123456\",\n  \"fechaPago\": \"{{fechaPago}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "078fb855-533e-42f3-a70d-08dcb1041db1"
+            },
+            "id": "e785d9d4-281d-4657-b206-0c6e311576e9",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('pagoId',pm.response.json().id)"
+            ],
+            "_lastExecutionId": "4f455a76-9118-46fc-bbeb-fb21f9d1c520"
+          }
+        }
+      ]
+    },
+    {
+      "id": "b87fc3d6-752a-4735-b1c4-dee26117f3c4",
+      "name": "23 Listar pagos",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "admin",
+            "pagos"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [
+            {
+              "key": "estado",
+              "value": "EN_REVISION"
+            },
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "10"
+            }
+          ],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "23978c07-d3e6-42f1-9f21-5f8a879af04c"
+            },
+            "id": "b63bae21-6f1e-4845-a8a3-6cf286601c74",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ],
+            "_lastExecutionId": "6755311c-59ae-45fa-a743-14703f3348bc"
+          }
+        }
+      ]
+    },
+    {
+      "id": "f841ae38-d8cc-41b9-b8a6-92e0ea7eb39f",
+      "name": "24 Validar pago",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "admin",
+            "pagos",
+            "{{pagoId}}",
+            "validar"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "method": "PATCH"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "fc032593-61a7-43cd-bb44-c76defcf5175"
+            },
+            "id": "d5ea5dec-23f0-4d86-b129-e23eeb2eeeab",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ],
+            "_lastExecutionId": "32434a0c-43b4-48d5-94ee-55cef039a673"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ba856212-d517-4005-8bd2-fd557d79bfff",
+      "name": "25 Leer confirmacion persistida",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "reservas",
+            "{{reservaId}}"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{clienteToken}}"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "693eb73c-a090-46fa-9c38-40ce9a462455"
+            },
+            "id": "79a6474f-f317-4b12-8b5a-2ce3d6c8ecb5",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "let r=pm.response.json();pm.test('Confirmada con saldo S/60 e historial',()=>{pm.expect(r.estado).to.eql('CONFIRMADA');pm.expect(r.saldo).to.eql(60);pm.expect(r.historial.length).to.be.above(1)});"
+            ],
+            "_lastExecutionId": "09ab8519-83a7-4039-9451-daa82b8d6428"
+          }
+        }
+      ]
+    },
+    {
+      "id": "6d109e46-c589-4714-b1f5-7157f65274c1",
+      "name": "26 Dashboard",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "admin",
+            "dashboard"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "ec196146-90a1-4b63-8d79-210836024bd4"
+            },
+            "id": "c7a5eef9-3b2b-4b03-bfc4-c824ff198d29",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ],
+            "_lastExecutionId": "3d44a640-b267-45b1-bd89-43b048999561"
+          }
+        }
+      ]
+    },
+    {
+      "id": "26f1384b-54be-4e20-87e8-80b5e31a6bbd",
+      "name": "27 Cliente sin permisos",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "admin",
+            "dashboard"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{clienteToken}}"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "ff918741-3a6f-4765-a68b-c42e0521bb49"
+            },
+            "id": "5be8b276-f8bf-4549-a6a9-f298815183c6",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403',()=>pm.response.to.have.status(403));"
+            ],
+            "_lastExecutionId": "c43b3726-950f-48ac-861b-c6a88790f306"
+          }
+        }
+      ]
+    },
+    {
+      "id": "f517f902-3e2d-4c20-83be-88662492a87c",
+      "name": "28 Listar reservas admin",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "admin",
+            "reservas"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [
+            {
+              "key": "fecha",
+              "value": "{{fechaReserva}}"
+            },
+            {
+              "key": "canchaId",
+              "value": "4"
+            }
+          ],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "ad346a5f-6592-4caa-abf8-6fd137e20a33"
+            },
+            "id": "1e6ff9df-0efc-45c4-a71d-20508e531a84",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ],
+            "_lastExecutionId": "e59adcf4-e87d-44a0-87a6-9c3d34dd0685"
+          }
+        }
+      ]
+    },
+    {
+      "id": "21ccd0d3-dbac-4f0d-8131-68397b4c4a1e",
+      "name": "29 Detalle admin",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "admin",
+            "reservas",
+            "{{reservaId}}"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "080844a2-874e-4376-a11b-3b4102a78a99"
+            },
+            "id": "cf672a5a-d78a-4967-ad61-6d24ebf7bc6a",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ],
+            "_lastExecutionId": "1d96c95d-7710-4aad-ba22-49873e7cf800"
+          }
+        }
+      ]
+    },
+    {
+      "id": "969d5363-4201-44c9-93d8-8e0be9e84122",
+      "name": "30 Reprogramar",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "admin",
+            "reservas",
+            "{{reservaId}}"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "method": "PUT",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"canchaId\": 4,\n  \"fecha\": \"{{fechaReserva}}\",\n  \"horaInicio\": \"16:00\",\n  \"horaFin\": \"18:00\",\n  \"jugadores\": 10,\n  \"nombreEquipo\": \"Prueba informe\",\n  \"observaciones\": \"Evidencia academica\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "cc9b9c7c-30b9-4e77-9728-879a3bcfc3f1"
+            },
+            "id": "c8db1e2c-e767-44cf-8d91-fbadab3d9a00",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ],
+            "_lastExecutionId": "c7a6c45d-760e-4c99-aac9-ec17cfcdb353"
+          }
+        }
+      ]
+    },
+    {
+      "id": "4f4df05d-74e5-4212-bca2-4e4962259c04",
+      "name": "31 Cancelacion cliente",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "reservas",
+            "{{reservaId}}",
+            "cancelar"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{clienteToken}}"
+          }
+        ],
+        "method": "PATCH",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"motivo\": \"Prueba de politica\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "93285381-4aa3-4e52-81bd-79c107f68a9c"
+            },
+            "id": "f50318cc-9f46-4446-b71b-0ed270209832",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ],
+            "_lastExecutionId": "31c38901-965a-4239-81d8-9c895b8b08c6"
+          }
+        }
+      ]
+    },
+    {
+      "id": "21f8db73-1494-4df2-9c6e-5b2ff15a370a",
+      "name": "32 Reserva manual",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "admin",
+            "reservas"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"canchaId\": 4,\n  \"fecha\": \"{{fechaReserva}}\",\n  \"horaInicio\": \"10:00\",\n  \"horaFin\": \"11:00\",\n  \"jugadores\": 10,\n  \"nombreEquipo\": \"Prueba informe\",\n  \"observaciones\": \"Evidencia academica\",\n  \"clientePresencial\": \"Prueba presencial\",\n  \"confirmada\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "8f9b1b9c-aad2-4f0d-bd88-09cb9275ccaa"
+            },
+            "id": "51701b77-915f-4abe-b37f-e61829e95e84",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('manualId',pm.response.json().id)"
+            ],
+            "_lastExecutionId": "81acf6cb-9c87-4a6f-84ba-1f7d26f9afad"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2d8912c0-7ca3-4147-abcc-054bb5172244",
+      "name": "33 Completar reserva",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "admin",
+            "reservas",
+            "{{manualId}}",
+            "completar"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "method": "PATCH"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "7db9a4bc-8e71-444d-aca9-6cada4b5bd57"
+            },
+            "id": "79297740-53c8-4d42-8781-d1a192cc684f",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ],
+            "_lastExecutionId": "0a2257e5-487c-4fdb-a1ef-9d31fe4c073f"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fa0c8e2e-558c-4263-a5f2-bd1873e989e3",
+      "name": "34 Otra manual",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "admin",
+            "reservas"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"canchaId\": 4,\n  \"fecha\": \"{{fechaReserva}}\",\n  \"horaInicio\": \"11:00\",\n  \"horaFin\": \"12:00\",\n  \"jugadores\": 10,\n  \"nombreEquipo\": \"Prueba informe\",\n  \"observaciones\": \"Evidencia academica\",\n  \"clientePresencial\": \"Prueba cancelacion\",\n  \"confirmada\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "29372fe4-698b-4b97-b8c6-ca3afa39d5b5"
+            },
+            "id": "0147e262-faf8-4475-8a5e-08786399e8f9",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('manual2Id',pm.response.json().id)"
+            ],
+            "_lastExecutionId": "eefdfe7e-3ed3-46ce-b9eb-0e407044900d"
+          }
+        }
+      ]
+    },
+    {
+      "id": "067f5c7f-db76-4ea7-b4f8-1fd0b5565917",
+      "name": "35 Cancelar admin",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "admin",
+            "reservas",
+            "{{manual2Id}}",
+            "cancelar"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "method": "PATCH",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"motivo\": \"Prueba administrativa\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "2ede0d74-99a9-41ad-a8dc-a195b9795712"
+            },
+            "id": "66a766be-1c96-4f14-a6ab-3a19451e87fb",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ],
+            "_lastExecutionId": "153cc04b-b454-47e5-bdee-e247fe30f4ff"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a873b238-289b-46dd-bb43-2da3972c9317",
+      "name": "36 Nueva reserva para rechazo",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "reservas"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{clienteToken}}"
+          }
+        ],
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"canchaId\": 4,\n  \"fecha\": \"{{fechaReserva}}\",\n  \"horaInicio\": \"18:00\",\n  \"horaFin\": \"19:00\",\n  \"jugadores\": 10,\n  \"nombreEquipo\": \"Prueba informe\",\n  \"observaciones\": \"Evidencia academica\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "35ef2bd3-4cc2-4eff-98a6-e77e7d7696ac"
+            },
+            "id": "20d855e5-49aa-488a-b8cf-6f4a8d56ff96",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('rechazoReservaId',pm.response.json().id)"
+            ],
+            "_lastExecutionId": "eaed1217-3515-4f31-8cbf-d88211496158"
+          }
+        }
+      ]
+    },
+    {
+      "id": "da0cfc8d-9e20-4f31-943a-6f7758dab4f7",
+      "name": "37 Pago para rechazo",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "reservas",
+            "{{rechazoReservaId}}",
+            "pagos"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{clienteToken}}"
+          }
+        ],
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"monto\": 30,\n  \"medio\": \"YAPE\",\n  \"numeroOperacion\": \"YP887766\",\n  \"fechaPago\": \"{{fechaPago}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "f2b022bf-5423-40e4-99bf-4a09245c53bd"
+            },
+            "id": "026a7b56-7938-48fd-a05b-d72c797db749",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('rechazoPagoId',pm.response.json().id)"
+            ],
+            "_lastExecutionId": "1d665857-2d8c-4e86-9be8-79950a2f40c7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "7925f660-b230-4b52-af27-a8bf54c063f2",
+      "name": "38 Motivo de rechazo vacio",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "admin",
+            "pagos",
+            "{{rechazoPagoId}}",
+            "rechazar"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "method": "PATCH",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"motivo\": \"\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "e4bd8180-5503-4fc4-a4c0-80705f8f939a"
+            },
+            "id": "fbd9cb1a-02bd-4ae7-9d61-b5761201015b",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));"
+            ],
+            "_lastExecutionId": "7d8544bd-8b11-499a-a017-6b00efbb3d5f"
+          }
+        }
+      ]
+    },
+    {
+      "id": "f299b7df-16ad-44a4-9e01-66f4503d6809",
+      "name": "39 Rechazar pago",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "admin",
+            "pagos",
+            "{{rechazoPagoId}}",
+            "rechazar"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "method": "PATCH",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"motivo\": \"Operacion no localizada en la billetera\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "272da288-e23d-465c-98f4-0096109b506a"
+            },
+            "id": "8d1f800a-3c4a-447a-9c2d-89c8d38bb25c",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ],
+            "_lastExecutionId": "7dadd869-8caa-4ac0-afad-ce62ec8dcd9f"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c7b5ffa2-fd70-443a-af3d-2f533363ab11",
+      "name": "40 Canchas admin",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "admin",
+            "canchas"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "871471db-6ba2-4bd3-9531-988060d384b4"
+            },
+            "id": "dc791891-0cd9-4cdd-ad29-f89054da0a85",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ],
+            "_lastExecutionId": "6f4270da-6a6b-4e84-8092-cf0e1ed12252"
+          }
+        }
+      ]
+    },
+    {
+      "id": "559e16f3-b89b-4490-b9c9-c496abd7e161",
+      "name": "41 Crear cancha",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "admin",
+            "canchas"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Cancha Pruebas Informe\",\n  \"tipo\": \"FUTBOL_5\",\n  \"capacidad\": 10,\n  \"tarifaHora\": 50,\n  \"horaApertura\": \"08:00\",\n  \"horaCierre\": \"23:00\",\n  \"estado\": \"ACTIVA\",\n  \"descripcion\": \"Registro temporal de prueba\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "35db5958-7b0f-47be-b778-e428a79b85f7"
+            },
+            "id": "9b71edda-e0bb-4bdb-b8dc-a88d3ee2a4bc",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('canchaId',pm.response.json().id)"
+            ],
+            "_lastExecutionId": "7862ac2a-cb93-4913-beec-ea3eeb534ac7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a22227b9-de79-4386-818b-d9ac54f9b866",
+      "name": "42 Actualizar cancha",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "admin",
+            "canchas",
+            "{{canchaId}}"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "method": "PUT",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Cancha Pruebas Informe\",\n  \"tipo\": \"FUTBOL_5\",\n  \"capacidad\": 10,\n  \"tarifaHora\": 55,\n  \"horaApertura\": \"08:00\",\n  \"horaCierre\": \"23:00\",\n  \"estado\": \"ACTIVA\",\n  \"descripcion\": \"Registro temporal de prueba\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "597f1027-1abd-4044-93c2-459aa01de39b"
+            },
+            "id": "a21772e9-8655-4bce-95c7-758b70baff21",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ],
+            "_lastExecutionId": "30bfd4ad-5ae1-4d83-9728-cad1975cb4c2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "d3b44fb6-4577-4dbe-b6e6-e18380f7468f",
+      "name": "43 Cambiar estado",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "admin",
+            "canchas",
+            "{{canchaId}}",
+            "estado"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "method": "PATCH",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"MANTENIMIENTO\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "aeeaded8-4915-455f-812b-216abcb0a295"
+            },
+            "id": "da127b08-e833-4cc4-a52c-a74e08c59987",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ],
+            "_lastExecutionId": "4c423b9b-9e18-4546-bc69-56fb2c3d6b41"
+          }
+        }
+      ]
+    },
+    {
+      "id": "59d201f0-6835-47ee-8991-018a9908a435",
+      "name": "44 Eliminar cancha",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "admin",
+            "canchas",
+            "{{canchaId}}"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "method": "DELETE"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "09dcf2f4-af5c-4ef7-94c4-25dd0d02353e"
+            },
+            "id": "15ae4788-bc18-4f6a-aaa9-5ef9fb76e989",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204',()=>pm.response.to.have.status(204));"
+            ],
+            "_lastExecutionId": "1857b0ec-d621-4a06-adf2-c65bc847e2ab"
+          }
+        }
+      ]
+    },
+    {
+      "id": "d015ce17-5eed-4778-9636-175bb30e7fa6",
+      "name": "45 Listar bloqueos",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "admin",
+            "bloqueos"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "73bbbf93-fe60-4495-b070-c6a09667edfb"
+            },
+            "id": "8f5b6d1d-ba30-4244-b5e4-33729e43616f",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ],
+            "_lastExecutionId": "c1fabc22-1c02-42b3-905e-43a50b0b5ec7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "59436de0-ebd1-4f32-8060-5b38cccab8f9",
+      "name": "46 Crear bloqueo",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "admin",
+            "bloqueos"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"canchaId\": 2,\n  \"fecha\": \"{{fechaReserva}}\",\n  \"horaInicio\": \"08:00\",\n  \"horaFin\": \"09:00\",\n  \"motivo\": \"Mantenimiento prueba\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "8e4bc7b4-de16-4543-9e9d-2f5d820bde6a"
+            },
+            "id": "1265734a-3bd0-4c3e-9300-b29f2cee87de",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('bloqueoId',pm.response.json().id)"
+            ],
+            "_lastExecutionId": "0dac3279-2bcd-4b6b-a59b-5fa2a509b053"
+          }
+        }
+      ]
+    },
+    {
+      "id": "63c57bd7-f7bd-42ca-8495-f0508085e594",
+      "name": "47 Eliminar bloqueo",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "admin",
+            "bloqueos",
+            "{{bloqueoId}}"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "method": "DELETE"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "f54c5a86-4c3c-4e2b-8708-6248d400f7d6"
+            },
+            "id": "d072c7b6-c6ec-4b07-a1d9-9ad860bfba6c",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204',()=>pm.response.to.have.status(204));"
+            ],
+            "_lastExecutionId": "8523bf9d-f7b6-498a-9a01-35e33d468fdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2f02b1d4-2bcf-4689-8389-fcf7ac298cfa",
+      "name": "48 Buscar clientes",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "admin",
+            "clientes"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "Prueba"
+            },
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "10"
+            }
+          ],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "70fc1162-684f-4e61-8c1f-7ecf07af6ee2"
+            },
+            "id": "27eaf63e-e494-49ca-b6be-f229a83b2e6c",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ],
+            "_lastExecutionId": "f8f4d924-9147-4d9e-a64b-bb4a74a7e835"
+          }
+        }
+      ]
+    },
+    {
+      "id": "81b7038b-569f-4c9a-9fad-eaacc7c4679b",
+      "name": "49 Reporte",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "admin",
+            "reportes"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [
+            {
+              "key": "desde",
+              "value": "{{fechaPago}}"
+            },
+            {
+              "key": "hasta",
+              "value": "{{fechaReserva}}"
+            }
+          ],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "b81e00c2-6d20-4a5a-9326-745b2140fa5c"
+            },
+            "id": "2f435038-7f61-417c-b947-12b6c099eb0e",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ],
+            "_lastExecutionId": "95e7aab5-2fc8-46bb-9f60-07ee5828a26a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "d2cc0389-649f-4562-affb-be9b5c637fc7",
+      "name": "50 Leer parametros",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "admin",
+            "parametros"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "method": "GET"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "5989cefd-7766-40f9-bf8f-d2f6ec0d518e"
+            },
+            "id": "79be5c47-5105-46c4-ae7f-db81d3490be8",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ],
+            "_lastExecutionId": "0eabd2e4-dfa4-4156-bc68-9ceadd0eb52f"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dd7ac35c-0354-4590-818f-edb057e050cb",
+      "name": "51 Actualizar parametro",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "admin",
+            "parametros"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "method": "PUT",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"valores\": {\n    \"adelanto_pct\": \"50\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "0c6af781-b9e1-4d91-9e7c-e5abad1b4972"
+            },
+            "id": "1802f04d-0018-464f-aebe-2fd6e9478b63",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ],
+            "_lastExecutionId": "868a5804-0b2f-4bc5-889a-d58f4c9c6963"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a841ddec-56fe-4b49-902a-a83921164c23",
+      "name": "52 Parametro invalido",
+      "request": {
+        "url": {
+          "path": [
+            "api",
+            "admin",
+            "parametros"
+          ],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "query": [],
+          "variable": []
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "method": "PUT",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"valores\": {\n    \"adelanto_pct\": \"150\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "_": {
+              "lastExecutionId": "082037f4-37c9-4cb4-a173-3f168a5560f6"
+            },
+            "id": "f3ee9f54-24d2-426c-b4a2-f717d0a9c630",
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));"
+            ],
+            "_lastExecutionId": "06c741a9-3774-4378-905a-dbb9219cf60c"
+          }
+        }
+      ]
+    }
+  ],
+  "event": [],
+  "variable": [
+    {
+      "type": "string",
+      "value": "http://localhost:8080",
+      "key": "baseUrl"
+    },
+    {
+      "type": "string",
+      "value": "",
+      "key": "clienteCorreo"
+    },
+    {
+      "type": "string",
+      "value": "Prueba2026",
+      "key": "clientePassword"
+    },
+    {
+      "type": "string",
+      "value": "admin@golazo.pe",
+      "key": "adminCorreo"
+    },
+    {
+      "type": "string",
+      "value": "Admin2026",
+      "key": "adminPassword"
+    },
+    {
+      "type": "string",
+      "value": "2026-12-11",
+      "key": "fechaReserva"
+    },
+    {
+      "type": "string",
+      "value": "2026-12-04",
+      "key": "fechaPago"
+    },
+    {
+      "type": "string",
+      "value": "",
+      "key": "clienteDni"
+    },
+    {
+      "type": "string",
+      "value": "",
+      "key": "corrida"
+    }
+  ],
+  "info": {
+    "_postman_id": "0ba24cb5-3559-4ff9-932e-88874016b41e",
+    "name": "GolazoReservas API (corregida)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": {
+      "content": "Coleccion de pruebas de la API Golazo Reservas",
+      "type": "text/plain"
+    }
+  },
+  "name": "collection",
+  "_postman_variable_scope": "collection",
+  "_postman_exported_at": "2026-12-04T18:41:48.876Z",
+  "_postman_exported_using": "Newman/6.2.3"
+}
