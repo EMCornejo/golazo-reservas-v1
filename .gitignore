@@ -1,0 +1,22 @@
+# Backend
+backend/target/
+*.class
+*.log
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+# IDE / SO
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+.env
+# Configuracion y claves locales
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+backend/src/main/resources/application-local.properties

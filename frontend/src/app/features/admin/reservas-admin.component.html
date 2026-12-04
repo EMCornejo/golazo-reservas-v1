@@ -1,0 +1,62 @@
+<div class="page-header"><h1>Reservas</h1><button class="btn btn-primary" (click)="nueva()"><i class="bi bi-plus-lg"></i> Reserva manual</button></div>
+<div class="card mb-3"><div class="card-body row g-2 align-items-end">
+  <div class="col-md-3"><label class="form-label small">Estado</label>
+    <select class="form-select" [(ngModel)]="filtro.estado"><option value="">Todos</option>
+      @for (e of estados; track e) { <option [value]="e">{{ e | etiqueta }}</option> }</select></div>
+  <div class="col-md-3"><label class="form-label small">Fecha</label><input type="date" class="form-control" [(ngModel)]="filtro.fecha"></div>
+  <div class="col-md-3"><label class="form-label small">Cancha</label>
+    <select class="form-select" [(ngModel)]="filtro.canchaId"><option [ngValue]="null">Todas</option>
+      @for (c of canchas(); track c.id) { <option [ngValue]="c.id">{{ c.nombre }}</option> }</select></div>
+  <div class="col-md-3 d-flex gap-2"><button class="btn btn-primary flex-fill" (click)="cargar(0)">Filtrar</button><button class="btn btn-outline-secondary" (click)="limpiar()">Limpiar</button></div>
+</div></div>
+
+<div class="row g-3">
+  <div [class]="detalle() || modo() !== 'ninguno' ? 'col-xl-7' : 'col-12'">
+    <div class="card"><div class="card-body table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>Código</th><th>Fecha</th><th>Horario</th><th>Cancha</th><th>Cliente</th><th>Total</th><th>Estado</th></tr></thead>
+        <tbody>
+          @for (r of page()?.content ?? []; track r.id) {
+            <tr role="button" (click)="ver(r)" [class.table-active]="detalle()?.id === r.id">
+              <td class="small">{{ r.codigo }}</td><td>{{ r.fecha }}</td><td>{{ r.horaInicio | hora }}–{{ r.horaFin | hora }}</td>
+              <td>{{ r.canchaNombre }}</td><td>{{ r.cliente }} @if (r.origen === 'MANUAL') { <span class="badge text-bg-light">manual</span> }</td>
+              <td>{{ r.total | soles }}</td><td><app-estado-badge [estado]="r.estado" /></td></tr>
+          } @empty { <tr><td colspan="7" class="text-center text-muted py-4">Sin resultados.</td></tr> }
+        </tbody>
+      </table>
+      @if (page(); as p) { <app-paginador [page]="p.page" [totalPages]="p.totalPages" [totalElements]="p.totalElements" (cambiar)="cargar($event)" /> }
+    </div></div>
+  </div>
+
+  @if (modo() !== 'ninguno') {
+    <div class="col-xl-5"><form class="card fade-in" [formGroup]="form" (ngSubmit)="guardar()"><div class="card-body row g-3">
+      <h2 class="h5 col-12">{{ modo() === 'nueva' ? 'Nueva reserva manual' : 'Reprogramar reserva' }}</h2>
+      @if (modo() === 'nueva') { <div class="col-12"><label class="form-label">Cliente presencial</label><input class="form-control" formControlName="clientePresencial" placeholder="Nombre y apellido"></div> }
+      <div class="col-md-6"><label class="form-label">Cancha</label><select class="form-select" formControlName="canchaId">
+        @for (c of canchas(); track c.id) { <option [ngValue]="c.id">{{ c.nombre }}</option> }</select></div>
+      <div class="col-md-6"><label class="form-label">Fecha</label><input type="date" class="form-control" formControlName="fecha" [min]="hoy"></div>
+      <div class="col-md-4"><label class="form-label">Inicio</label><select class="form-select" formControlName="horaInicio">@for (h of horas; track h) { <option>{{ h }}</option> }</select></div>
+      <div class="col-md-4"><label class="form-label">Fin</label><select class="form-select" formControlName="horaFin">@for (h of horas; track h) { <option>{{ h }}</option> }</select></div>
+      <div class="col-md-4"><label class="form-label">Jugadores</label><input type="number" class="form-control" formControlName="jugadores"></div>
+      <div class="col-12"><label class="form-label">Observaciones</label><input class="form-control" formControlName="observaciones"></div>
+      @if (modo() === 'nueva') { <div class="col-12 form-check ms-2"><input id="conf" type="checkbox" class="form-check-input" formControlName="confirmada"><label for="conf" class="form-check-label">Registrar como confirmada</label></div> }
+      <div class="col-12 d-flex gap-2"><button class="btn btn-primary flex-fill">Guardar</button><button type="button" class="btn btn-outline-secondary" (click)="modo.set('ninguno')">Cerrar</button></div>
+    </div></form></div>
+  } @else { @if (detalle(); as r) {
+    <div class="col-xl-5"><div class="card fade-in"><div class="card-body">
+      <div class="d-flex justify-content-between"><h2 class="h5">{{ r.codigo }}</h2><button class="btn-close" (click)="detalle.set(null)" aria-label="Cerrar"></button></div>
+      <p class="mb-1"><strong>{{ r.canchaNombre }}</strong> · {{ r.fecha }} · {{ r.horaInicio | hora }}–{{ r.horaFin | hora }}</p>
+      <p class="mb-1">{{ r.cliente }} {{ r.clienteCorreo ? '(' + r.clienteCorreo + ')' : '' }}</p>
+      <p class="mb-3">Total {{ r.total | soles }} · Pagado {{ r.pagadoValidado | soles }} · Saldo {{ r.saldo | soles }}</p>
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        @if (activa(r)) { <button class="btn btn-sm btn-outline-primary" (click)="editar(r)">Reprogramar</button>
+          <button class="btn btn-sm btn-outline-danger" (click)="cancelar(r)">Cancelar</button> }
+        @if (r.estado === 'CONFIRMADA') { <button class="btn btn-sm btn-success" (click)="completar(r)">Marcar completada</button> }
+      </div>
+      <h3 class="h6">Historial de estados</h3>
+      <ul class="list-unstyled small mb-0">
+        @for (h of r.historial; track $index) { <li class="mb-2"><strong>{{ h.estadoNuevo | etiqueta }}</strong> · {{ h.fecha | date:'dd/MM HH:mm' }} · {{ h.usuario }}<br><span class="text-muted">{{ h.detalle }}</span></li> }
+      </ul>
+    </div></div></div>
+  }}
+</div>

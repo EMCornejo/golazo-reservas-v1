@@ -1,0 +1,49 @@
+<div class="container py-4 fade-in" style="max-width: 900px">
+  <div class="page-header"><h1>Confirmar reserva</h1><button class="btn btn-outline-secondary" (click)="volver()"><i class="bi bi-arrow-left"></i> Cambiar horario</button></div>
+  @if (conflicto()) {
+    <div class="alert alert-danger d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-exclamation-triangle me-2"></i>{{ conflicto() }}</span>
+      <button class="btn btn-sm btn-danger" (click)="volver()">Ver disponibilidad</button>
+    </div>
+  }
+  <div class="row g-4">
+    <div class="col-md-5">
+      <div class="card bg-dark text-white h-100"><div class="card-body p-4">
+        @if (cancha(); as c) {
+          <span class="badge bg-warning text-dark mb-2">{{ c.tipo | etiqueta }}</span>
+          <h2 class="h3">{{ c.nombre }}</h2>
+          <ul class="list-unstyled mt-3 mb-4">
+            <li class="mb-2"><i class="bi bi-calendar3 me-2"></i>{{ fecha }}</li>
+            <li class="mb-2"><i class="bi bi-clock me-2"></i>{{ inicio }} – {{ fin }} ({{ horas }} h)</li>
+            <li><i class="bi bi-people me-2"></i>Hasta {{ c.capacidad }} jugadores</li>
+          </ul>
+          <hr class="border-secondary">
+          <div class="d-flex justify-content-between"><span>Total</span><strong class="fs-4" style="color:var(--gr-lime)">{{ total | soles }}</strong></div>
+          <div class="d-flex justify-content-between small text-white-50"><span>Adelanto requerido (50 %)</span><span>{{ total / 2 | soles }}</span></div>
+          <p class="small text-white-50 mt-3 mb-0">La reserva queda en <em>Pendiente de pago</em> por 30 minutos. Si no informas el pago, el horario se libera.</p>
+        }
+      </div></div>
+    </div>
+    <div class="col-md-7">
+      <form class="card" [formGroup]="form" (ngSubmit)="confirmar()" novalidate><div class="card-body p-4">
+        <div class="mb-3">
+          <label class="form-label" for="jug">Número de jugadores</label>
+          <input id="jug" type="number" class="form-control" formControlName="jugadores" [class.is-invalid]="form.controls.jugadores.invalid && form.controls.jugadores.touched">
+          <div class="invalid-feedback">Entre 1 y {{ cancha()?.capacidad }} jugadores.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="eq">Nombre del equipo (opcional)</label>
+          <input id="eq" class="form-control" formControlName="nombreEquipo" maxlength="60">
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="obs">Observaciones (opcional)</label>
+          <textarea id="obs" class="form-control" rows="3" formControlName="observaciones" maxlength="300"></textarea>
+        </div>
+        <button class="btn btn-primary btn-lg w-100" [disabled]="enviando() || !cancha()">
+          @if (enviando()) { <span class="spinner-border spinner-border-sm me-2"></span> } Confirmar reserva
+        </button>
+        <a class="d-block text-center mt-3 small" routerLink="/mis-reservas">Ir a mis reservas</a>
+      </div></form>
+    </div>
+  </div>
+</div>

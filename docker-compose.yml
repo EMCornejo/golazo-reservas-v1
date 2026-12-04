@@ -1,0 +1,32 @@
+# Levanta MySQL + API + Web con un solo comando: docker compose up --build
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: golazo_reservas
+      TZ: America/Lima
+    ports: ["3306:3306"]
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      retries: 20
+  api:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/golazo_reservas?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Lima
+      DB_USER: root
+      DB_PASSWORD: root
+      CORS_ORIGINS: http://localhost:4200
+    ports: ["8080:8080"]
+    depends_on:
+      mysql: { condition: service_healthy }
+  web:
+    build: ./frontend
+    ports: ["4200:80"]
+    depends_on: [api]
+volumes:
+  mysql_data:

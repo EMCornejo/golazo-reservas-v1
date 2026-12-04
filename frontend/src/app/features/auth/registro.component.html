@@ -1,0 +1,57 @@
+<div class="auth-wrap">
+  <div class="card p-4 p-md-5 w-100 fade-in" style="max-width: 640px">
+    <h1 class="h2 mb-1">Crear cuenta</h1>
+    <p class="text-muted mb-4">Regístrate para reservar canchas en línea.</p>
+    @if (error()) { <div class="alert alert-danger py-2">{{ error() }}</div> }
+    <form [formGroup]="form" (ngSubmit)="enviar()" novalidate class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label" for="nombres">Nombres</label>
+        <input id="nombres" class="form-control" formControlName="nombres" [class.is-invalid]="invalido('nombres')">
+        <div class="invalid-feedback">Solo letras, mínimo 2 caracteres.</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="apellidos">Apellidos</label>
+        <input id="apellidos" class="form-control" formControlName="apellidos" [class.is-invalid]="invalido('apellidos')">
+        <div class="invalid-feedback">Solo letras, mínimo 2 caracteres.</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="dni">DNI</label>
+        <input id="dni" class="form-control" formControlName="dni" maxlength="8" inputmode="numeric" appSoloNumeros [class.is-invalid]="invalido('dni')">
+        <div class="invalid-feedback">{{ erroresServidor()['dni'] || 'El DNI debe tener 8 dígitos.' }}</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="celular">Celular</label>
+        <input id="celular" class="form-control" formControlName="celular" maxlength="9" inputmode="numeric" appSoloNumeros [class.is-invalid]="invalido('celular')">
+        <div class="invalid-feedback">9 dígitos e inicia en 9.</div>
+      </div>
+      <div class="col-12">
+        <label class="form-label" for="correo">Correo electrónico</label>
+        <input id="correo" type="email" class="form-control" formControlName="correo" [class.is-invalid]="invalido('correo')">
+        <div class="invalid-feedback">Ingresa un correo válido.</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="password">Contraseña</label>
+        <input id="password" type="password" class="form-control" formControlName="password" autocomplete="new-password" [class.is-invalid]="invalido('password')">
+        <div class="invalid-feedback">Mínimo 8 caracteres, con letra y número.</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="confirmar">Confirmar contraseña</label>
+        <input id="confirmar" type="password" class="form-control" formControlName="confirmar" autocomplete="new-password"
+               [class.is-invalid]="form.hasError('noCoincide') && form.controls.confirmar.touched">
+        <div class="invalid-feedback">Las contraseñas no coinciden.</div>
+      </div>
+      <div class="col-12">
+        <div class="form-check">
+          <input id="terminos" type="checkbox" class="form-check-input" formControlName="aceptaTerminos" [class.is-invalid]="invalido('aceptaTerminos')">
+          <label class="form-check-label" for="terminos">Acepto los términos y condiciones y la política de privacidad</label>
+        </div>
+      </div>
+      <div class="col-12">
+        <button class="btn btn-primary w-100" [disabled]="enviando()">
+          @if (enviando()) { <span class="spinner-border spinner-border-sm me-2"></span> } Crear cuenta
+        </button>
+      </div>
+    </form>
+    <p class="text-center mt-4 mb-0 small">¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a></p>
+  </div>
+</div>
